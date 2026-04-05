@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כלי נוכחות | קורס 20441</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f7dff;
+    --accent2: #7c4fff;
+    --success: #2ecc8a;
+    --text: #e8eaf6;
+    --text-dim: #8b90b0;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 20px;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(79,125,255,0.08) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(124,79,255,0.07) 0%, transparent 60%);
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  header .tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 300;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    transition: border-color 0.3s;
+  }
+
+  .step.active { border-color: var(--accent); }
+  .step.done { border-color: var(--success); }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step.done .step-num {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .step.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .step-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .step-subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Upload zones */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(79,125,255,0.05);
+  }
+
+  .upload-zone.loaded {
+    border-style: solid;
+    border-color: var(--success);
+    background: rgba(46,204,138,0.05);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .upload-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .upload-label {
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  .upload-label strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .file-name {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--success);
+    font-weight: 500;
+    display: none;
+  }
+
+  .upload-zone.loaded .file-name { display: block; }
+  .upload-zone.loaded .upload-icon,
+  .upload-zone.loaded .upload-label { opacity: 0.4; }
+
+  /* Toggle */
+  .toggle-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: 'Heebo', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .toggle-btn.selected {
+    border-color: var(--accent);
+    background: rgba(79,125,255,0.12);
+    color: var(--accent);
+  }
+
+  /* Run button */
+  .run-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--radius);
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Heebo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+  }
+
+  .run-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+  .run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Results */
+  .results {
+    background: var(--surface);
+    border: 1px solid var(--success);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: none;
+  }
+
+  .results.show { display: block; }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .results-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px 18px;
+    text-align: center;
+    flex: 1;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 900;
+  }
+
+  .stat-num.green { color: var(--success); }
+  .stat-num.dim { color: var(--text-dim); }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .student-list {
+    max-height: 280px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .student-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    gap: 12px;
+  }
+
+  .student-row:last-child { border-bottom: none; }
+
+  .student-row.present { background: rgba(46,204,138,0.04); }
+
+  .badge {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .badge.present { background: rgba(46,204,138,0.15); color: var(--success); }
+  .badge.absent { background: rgba(139,144,176,0.1); color: var(--text-dim); }
+
+  .student-name { flex: 1; }
+  .student-id { color: var(--text-dim); font-size: 12px; font-family: monospace; }
+
+  .download-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 2px solid var(--success);
+    background: rgba(46,204,138,0.08);
+    color: var(--success);
+    font-family: 'Heebo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .download-btn:hover { background: rgba(46,204,138,0.15); }
+
+  .error-msg {
+    background: rgba(255,80,80,0.1);
+    border: 1px solid rgba(255,80,80,0.3);
+    color: #ff7070;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    display: none;
+    margin-top: 12px;
+  }
+
+  .error-msg.show { display: block; }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="tag">קורס 20441</div>
+    <h1>כלי עדכון נוכחות</h1>
+    <p>העלה קובץ סטודנטים וצ'אט — קבל CSV מעודכן</p>
+  </header>
+
+  <div class="steps">
+
+    <!-- Step 1: Excel -->
+    <div class="step" id="step1">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">קובץ סטודנטים</div>
+          <div class="step-subtitle">קובץ Excel (.xlsx) עם עמודות: מספר סטודנט, שם פרטי, שם משפחה</div>
+        </div>
+      </div>
+      <div class="upload-zone" id="xlsxZone">
+        <input type="file" id="xlsxInput" accept=".xlsx,.xls,.csv">
+        <div class="upload-icon">📊</div>
+        <div class="upload-label">לחץ או גרור לכאן את קובץ ה-<strong>Excel</strong></div>
+        <div class="file-name" id="xlsxName"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Chat -->
+    <div class="step" id="step2">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">קובץ צ'אט מ-Zoom</div>
+          <div class="step-subtitle">קובץ טקסט (.txt) שנשמר מהשיעור</div>
+        </div>
+      </div>
+      <div class="upload-zone" id="chatZone">
+        <input type="file" id="chatInput" accept=".txt">
+        <div class="upload-icon">💬</div>
+        <div class="upload-label">לחץ או גרור לכאן את קובץ ה-<strong>צ'אט</strong></div>
+        <div class="file-name" id="chatName"></div>
+      </div>
+    </div>
+
+    <!-- Step 3: Mode -->
+    <div class="step" id="step3">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">תנאי נוכחות</div>
+          <div class="step-subtitle">כמה פעמים צריך הסטודנט לרשום את פרטיו?</div>
+        </div>
+      </div>
+      <div class="toggle-group">
+        <button class="toggle-btn selected" id="btn1" onclick="setMode(1)">✓ פעם אחת</button>
+        <button class="toggle-btn" id="btn2" onclick="setMode(2)">✓✓ פעמיים</button>
+      </div>
+    </div>
+
+    <!-- Run -->
+    <button class="run-btn" id="runBtn" onclick="process()" disabled>⚡ עדכן נוכחות</button>
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="results-header">
+        <div class="results-title">✅ תוצאות</div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num green" id="presentCount">0</div>
+          <div class="stat-label">נוכחים</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num dim" id="absentCount">0</div>
+          <div class="stat-label">נעדרים</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="totalCount">0</div>
+          <div class="stat-label">סה"כ</div>
+        </div>
+      </div>
+      <div class="student-list" id="studentList"></div>
+      <button class="download-btn" onclick="downloadCSV()">⬇ הורד CSV (UTF-8)</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let xlsxData = null;
+let chatText = null;
+let mode = 1;
+let csvContent = '';
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn1').classList.toggle('selected', m === 1);
+  document.getElementById('btn2').classList.toggle('selected', m === 2);
+  document.getElementById('step3').classList.toggle('active', true);
+}
+
+function checkReady() {
+  document.getElementById('runBtn').disabled = !(xlsxData && chatText);
+}
+
+// Drag & drop + file input helpers
+function setupZone(zoneId, inputId, nameId, onLoad) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  const nameEl = document.getElementById(nameId);
+
+  input.addEventListener('change', () => {
+    if (input.files[0]) readFile(input.files[0], nameEl, zone, onLoad);
+  });
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0], nameEl, zone, onLoad);
+  });
+}
+
+function readFile(file, nameEl, zone, onLoad) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    onLoad(e.target.result, file.name);
+    nameEl.textContent = '✓ ' + file.name;
+    zone.classList.add('loaded');
+    checkReady();
+  };
+  if (file.name.endsWith('.txt')) {
+    reader.readAsText(file, 'UTF-8');
+  } else {
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+setupZone('xlsxZone', 'xlsxInput', 'xlsxName', (data, name) => {
+  try {
+    const wb = XLSX.read(data, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    xlsxData = XLSX.utils.sheet_to_json(ws, { defval: '' });
+    document.getElementById('step1').classList.add('done');
+  } catch(e) {
+    showError('שגיאה בקריאת קובץ Excel: ' + e.message);
+  }
+});
+
+setupZone('chatZone', 'chatInput', 'chatName', (data) => {
+  chatText = data;
+  document.getElementById('step2').classList.add('done');
+});
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function hideError() {
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function process() {
+  hideError();
+
+  // Extract 9-digit IDs from chat and count occurrences
+  const idMatches = [...chatText.matchAll(/\b\d{9}\b/g)].map(m => m[0]);
+  const idCount = {};
+  for (const id of idMatches) {
+    idCount[id] = (idCount[id] || 0) + 1;
+  }
+
+  // Detect column names flexibly
+  const sample = xlsxData[0] || {};
+  const keys = Object.keys(sample);
+
+  function findCol(hints) {
+    return keys.find(k => hints.some(h => k.replace(/\s|\xa0/g, '').includes(h))) || null;
+  }
+
+  const idCol = findCol(['מספרסטודנט','ת.ז','תז','id','ID']);
+  const firstCol = findCol(['שםפרטי','פרטי','first','שם']);
+  const lastCol = findCol(['שםמשפחה','משפחה','last']);
+
+  if (!idCol) { showError('לא נמצאה עמודת מספר סטודנט בקובץ Excel'); return; }
+
+  const students = xlsxData
+    .filter(r => r[idCol] && String(r[idCol]).trim())
+    .map(r => {
+      const id = String(r[idCol]).replace(/\s/g, '').trim();
+      const firstName = firstCol ? String(r[firstCol]).replace(/\xa0/g, '').trim() : '';
+      const lastName = lastCol ? String(r[lastCol]).replace(/\xa0/g, '').trim() : '';
+      const name = (firstName + ' ' + lastName).trim();
+      const count = idCount[id] || 0;
+      const present = count >= mode;
+      return { id, name, present, row: r };
+    });
+
+  if (students.length === 0) { showError('לא נמצאו סטודנטים בקובץ'); return; }
+
+  const present = students.filter(s => s.present).length;
+  const absent = students.length - present;
+
+  document.getElementById('presentCount').textContent = present;
+  document.getElementById('absentCount').textContent = absent;
+  document.getElementById('totalCount').textContent = students.length;
+
+  // Render list
+  const list = document.getElementById('studentList');
+  list.innerHTML = students.map(s => `
+    <div class="student-row ${s.present ? 'present' : ''}">
+      <div class="badge ${s.present ? 'present' : 'absent'}">${s.present ? 'נ' : '—'}</div>
+      <div class="student-name">${s.name || '—'}</div>
+      <div class="student-id">${s.id}</div>
+    </div>
+  `).join('');
+
+  // Build CSV with original columns + נוכחות
+  const allKeys = Object.keys(xlsxData[0] || {});
+  const hasNochuct = allKeys.some(k => k.includes('נוכחות'));
+  const outputCols = hasNochuct ? allKeys : [...allKeys, 'נוכחות'];
+
+  const rows = [outputCols];
+  for (const s of students) {
+    const row = outputCols.map(k => {
+      if (k === 'נוכחות') return s.present ? 'נ' : '';
+      const val = s.row[k];
+      return val !== undefined ? String(val).replace(/\xa0/g, '').trim() : '';
+    });
+    rows.push(row);
+  }
+
+  csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function downloadCSV() {
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'נוכחות_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+</script>
+</body>
+</html>
